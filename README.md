@@ -4,6 +4,16 @@
 
 > 成品安装包请直接前往 [GitHub Releases](https://github.com/R-sopII/BooruGlass/releases) 下载（Windows 单文件 `.exe` / Android `.apk`）。
 
+## 界面预览
+
+| 动态水波纹首页（浅色） | 多 Tag 无边框瀑布流与编号勾选 |
+| :---: | :---: |
+| ![动态水波纹首页](docs/screenshots/pc-home.png) | ![多 Tag 无边框瀑布流](docs/screenshots/pc-masonry.png) |
+
+| 深色分屏原图预览与中英标签 | 液态玻璃「筛选与视图」浮层 |
+| :---: | :---: |
+| ![深色分屏原图预览](docs/screenshots/pc-split-preview.png) | ![液态玻璃筛选浮层](docs/screenshots/pc-filter-popover.png) |
+
 ## 核心特性
 
 - **iOS 液态玻璃（Liquid Glass）视觉与动效**
