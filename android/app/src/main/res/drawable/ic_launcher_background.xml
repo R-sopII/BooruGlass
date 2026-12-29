@@ -1,0 +1,58 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Obsidian Graphite Base Gradient -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="94"
+                android:endY="108"
+                android:startX="14"
+                android:startY="0"
+                android:type="linear">
+                <item android:color="#FF1E2029" android:offset="0.0" />
+                <item android:color="#FF101116" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft Top Architectural Sheen -->
+    <path android:pathData="M0,0h108v64h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="54"
+                android:endY="64"
+                android:startX="54"
+                android:startY="0"
+                android:type="linear">
+                <item android:color="#0FFFFFFF" android:offset="0.0" />
+                <item android:color="#00FFFFFF" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Warm Amber Radial Aura -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="54"
+                android:centerY="68"
+                android:gradientRadius="42"
+                android:type="radial">
+                <item android:color="#38E79821" android:offset="0.0" />
+                <item android:color="#00E79821" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle Architectural Orbit Ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,12.5 A41.5,41.5 0 1,0 54,95.5 A41.5,41.5 0 1,0 54,12.5 Z"
+        android:strokeWidth="1.1"
+        android:strokeColor="#10FFFFFF" />
+</vector>

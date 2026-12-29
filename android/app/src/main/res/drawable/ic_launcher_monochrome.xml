@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Stacked Gallery Deck Bar -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M40.5,25.5 L67.5,25.5"
+        android:strokeWidth="3.7"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Open-Bottom Gallery Frame -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M38.6,74.5 L37.5,74.5 A9,9 0 0,1 28.5,65.5 L28.5,42.5 A9,9 0 0,1 37.5,33.5 L70.5,33.5 A9,9 0 0,1 79.5,42.5 L79.5,65.5 A9,9 0 0,1 70.5,74.5 L69.4,74.5"
+        android:strokeWidth="5.7"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Focal Dot -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M40.4,42.15 A3.45,3.45 0 1,0 40.4,49.05 A3.45,3.45 0 1,0 40.4,42.15 Z" />
+
+    <!-- Downward Grab Arrow -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,45.8 L54,81.2 M45,71.8 L54,81.2 L63,71.8"
+        android:strokeWidth="6.0"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

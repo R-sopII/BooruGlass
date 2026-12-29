@@ -1,0 +1,26 @@
+# Compiled binaries & portable runtime data (configs, custom illustrations, WebView2 cache, downloads)
+build/
+*.exe
+*.apk
+*.aab
+*.part
+
+# Android / Gradle local caches & signing
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+*.keystore
+*.jks
+
+# Go test & coverage outputs
+*.test
+*.out
+
+# IDE & OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

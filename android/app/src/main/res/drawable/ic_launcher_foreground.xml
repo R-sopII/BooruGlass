@@ -1,0 +1,85 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Stacked Gallery Deck Bar -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M40.5,25.5 L67.5,25.5"
+        android:strokeWidth="3.7"
+        android:strokeColor="#66F4F4F6"
+        android:strokeLineCap="round" />
+
+    <!-- Subtle Darkened Gallery Interior -->
+    <path
+        android:fillColor="#5C090A0E"
+        android:pathData="M37.5,33.5 L70.5,33.5 A9,9 0 0,1 79.5,42.5 L79.5,65.5 A9,9 0 0,1 70.5,74.5 L37.5,74.5 A9,9 0 0,1 28.5,65.5 L28.5,42.5 A9,9 0 0,1 37.5,33.5 Z" />
+
+    <!-- Editorial Ivory Open-Bottom Gallery Frame -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M38.6,74.5 L37.5,74.5 A9,9 0 0,1 28.5,65.5 L28.5,42.5 A9,9 0 0,1 37.5,33.5 L70.5,33.5 A9,9 0 0,1 79.5,42.5 L79.5,65.5 A9,9 0 0,1 70.5,74.5 L69.4,74.5"
+        android:strokeWidth="5.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="54"
+                android:endY="76"
+                android:startX="54"
+                android:startY="32"
+                android:type="linear">
+                <item android:color="#FFFFFFFF" android:offset="0.0" />
+                <item android:color="#FFE8E9EE" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Signature Warm Amber Focal Dot -->
+    <path android:pathData="M40.4,42.15 A3.45,3.45 0 1,0 40.4,49.05 A3.45,3.45 0 1,0 40.4,42.15 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="40.4"
+                android:endY="49.2"
+                android:startX="40.4"
+                android:startY="42.0"
+                android:type="linear">
+                <item android:color="#FFFBD480" android:offset="0.0" />
+                <item android:color="#FFE79821" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft Shadow Under Grab Arrow -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,47.6 L54,83.0 M45,73.6 L54,83.0 L63,73.6"
+        android:strokeWidth="6.4"
+        android:strokeColor="#48050507"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Bold Warm Amber-Gold Downward Grab Arrow -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,45.8 L54,81.2 M45,71.8 L54,81.2 L63,71.8"
+        android:strokeWidth="6.0"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="54"
+                android:endY="82.5"
+                android:startX="54"
+                android:startY="45.0"
+                android:type="linear">
+                <item android:color="#FFFAD070" android:offset="0.0" />
+                <item android:color="#FFE79821" android:offset="0.58" />
+                <item android:color="#FFDF6A18" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

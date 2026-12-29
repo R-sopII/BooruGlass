@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <defs>
+    <linearGradient id="bgGrad" x1="16%" y1="0%" x2="84%" y2="100%">
+      <stop offset="0%" stop-color="#1E2029"/>
+      <stop offset="100%" stop-color="#101116"/>
+    </linearGradient>
+    <radialGradient id="amberAura" cx="50%" cy="63%" r="40%">
+      <stop offset="0%" stop-color="#E79821" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#E79821" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="arrowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FAD070"/>
+      <stop offset="58%" stop-color="#E79821"/>
+      <stop offset="100%" stop-color="#DF6A18"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="100" height="100" rx="23" fill="url(#bgGrad)"/>
+  <rect x="4" y="4" width="100" height="100" rx="23" fill="url(#amberAura)"/>
+  <rect x="5.65" y="5.65" width="96.7" height="96.7" rx="21.35" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.2"/>
+  <line x1="40.5" y1="25.5" x2="67.5" y2="25.5" stroke="#F4F4F6" stroke-opacity="0.42" stroke-width="4.0" stroke-linecap="round"/>
+  <path d="M 38.6 74.5 L 37.5 74.5 A 9 9 0 0 1 28.5 65.5 L 28.5 42.5 A 9 9 0 0 1 37.5 33.5 L 70.5 33.5 A 9 9 0 0 1 79.5 42.5 L 79.5 65.5 A 9 9 0 0 1 70.5 74.5 L 69.4 74.5"
+        fill="none" stroke="#F4F4F6" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="40.4" cy="45.6" r="3.8" fill="#F6BC54"/>
+  <path d="M 54 45.8 L 54 81.2 M 45 71.8 L 54 81.2 L 63 71.8"
+        fill="none" stroke="url(#arrowGrad)" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

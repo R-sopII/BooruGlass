@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danbooru 图库批量下载器 v0.0.2</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" sizes="any" href="/favicon.ico">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- Win11 Native Integrated Frameless Titlebar (auto-shown only in desktop native mode) -->
+  <header id="nativeTitlebar" class="native-titlebar" aria-label="窗口标题栏">
+    <div id="titlebarDrag" class="titlebar-drag">
+      <span class="titlebar-brand">
+        <span class="titlebar-icon" aria-hidden="true">
+          <svg viewBox="0 0 108 108" width="18" height="18" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="4" width="100" height="100" rx="23" fill="#171921"/>
+            <rect x="5.8" y="5.8" width="96.4" height="96.4" rx="21.2" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2.2"/>
+            <line x1="40.5" y1="25.5" x2="67.5" y2="25.5" stroke="#F4F4F6" stroke-opacity="0.45" stroke-width="4.4" stroke-linecap="round"/>
+            <path d="M 38.6 74.5 L 37.5 74.5 A 9 9 0 0 1 28.5 65.5 L 28.5 42.5 A 9 9 0 0 1 37.5 33.5 L 70.5 33.5 A 9 9 0 0 1 79.5 42.5 L 79.5 65.5 A 9 9 0 0 1 70.5 74.5 L 69.4 74.5" fill="none" stroke="#F4F4F6" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="40.4" cy="45.6" r="4.2" fill="#F6BC54"/>
+            <path d="M 54 45.8 L 54 81.2 M 45 71.8 L 54 81.2 L 63 71.8" fill="none" stroke="#E79821" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="titlebar-title">Danbooru Grabber</span>
+      </span>
+    </div>
+    <div class="titlebar-controls">
+      <button id="winMinBtn" type="button" class="win-cap-btn" title="最小化" aria-label="最小化">
+        <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.2">
+          <line x1="1" y1="6" x2="11" y2="6"/>
+        </svg>
+      </button>
+      <button id="winMaxBtn" type="button" class="win-cap-btn" title="最大化" aria-label="最大化">
+        <svg id="winMaxIcon" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.2">
+          <rect x="1.5" y="1.5" width="9" height="9" rx="1.2"/>
+        </svg>
+        <svg id="winRestoreIcon" class="hidden" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.2">
+          <rect x="1.5" y="3.2" width="7.3" height="7.3" rx="1"/>
+          <path d="M3.5 3.2V2.2a1 1 0 0 1 1-1h5.3a1 1 0 0 1 1 1v5.3a1 1 0 0 1-1 1H8.8"/>
+        </svg>
+      </button>
+      <button id="winCloseBtn" type="button" class="win-cap-btn win-cap-close" title="关闭" aria-label="关闭">
+        <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+          <line x1="2" y1="2" x2="10" y2="10"/>
+          <line x1="10" y1="2" x2="2" y2="10"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Native Win32 8-Direction Window Resize Hit Zones (auto-hidden when maximized or in browser mode) -->
+  <div id="winResizeHandles" class="win-resize-handles" aria-hidden="true">
+    <div class="win-resize-edge edge-top" data-resize="top"></div>
+    <div class="win-resize-edge edge-bottom" data-resize="bottom"></div>
+    <div class="win-resize-edge edge-left" data-resize="left"></div>
+    <div class="win-resize-edge edge-right" data-resize="right"></div>
+    <div class="win-resize-edge edge-tl" data-resize="topleft"></div>
+    <div class="win-resize-edge edge-tr" data-resize="topright"></div>
+    <div class="win-resize-edge edge-bl" data-resize="bottomleft"></div>
+    <div class="win-resize-edge edge-br" data-resize="bottomright"></div>
+  </div>
+
+  <div class="app-shell" id="appShell">
+    <!-- Left Floating iOS 26 Liquid Glass Navigation Dock (Press & Drag Lens: 首页 / [搜索] / 设置) -->
+    <nav id="floatingNavDock" class="floating-nav-dock" aria-label="快捷导航">
+      <div id="navGlassLens" class="nav-glass-lens" aria-hidden="true"></div>
+
+      <button id="railHomeBtn" type="button" class="rail-btn floating-nav-btn active" data-nav="home" title="回到首页（保留当前搜索结果）">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5L12 3l9 7.5"/>
+          <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>
+        </svg>
+        <span class="rail-label">首页</span>
+      </button>
+
+      <button id="railResultsBtn" type="button" class="rail-btn floating-nav-btn nav-slot-hidden" data-nav="results" title="返回当前搜索结果">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="M20 20l-3.5-3.5"/>
+        </svg>
+        <span class="rail-label">搜索</span>
+      </button>
+
+      <button id="railSettingsBtn" type="button" class="rail-btn floating-nav-btn rail-tab-btn" data-nav="settings" data-tab="settings" title="屏蔽词 / 代理 / 账号 / 主题与下载设置">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span class="rail-label">设置</span>
+      </button>
+    </nav>
+
+    <!-- Backdrop for Floating Settings Drawer / Filter Dropdown -->
+    <div id="drawerBackdrop" class="drawer-backdrop"></div>
+    <div id="filterBackdrop" class="filter-backdrop"></div>
+
+    <!-- Base Glass Surface of Settings Drawer & Downward Filter Popover (sits BELOW custom rating illustrations) -->
+    <div id="drawerSurfaceBg" class="drawer-surface-bg" aria-hidden="true"></div>
+    <div id="filterSurfaceBg" class="filter-surface-bg" aria-hidden="true"></div>
+
+    <!-- PC Custom Rating & Always-Visible Illustrations Layer (ABOVE Panel Glass Base, BELOW Translucent Controls) -->
+    <div id="ratingIllusStage" class="rating-illus-stage" aria-hidden="true">
+      <div id="ratingIllusAnchor" class="rating-illus-anchor">
+        <div id="illusAnchorMark" class="illus-anchor-mark" title="面板右下角位置基准点"></div>
+        <div id="ratingIllusLayer" class="rating-illus-layer"></div>
+      </div>
+    </div>
+
+    <!-- Downward-Popping Filter & Custom Illustration Dropdown (anchored below top 筛选 button) -->
+    <aside id="filterPopover" class="filter-popover" aria-label="筛选与视图">
+      <section class="panel-card filter-popover-card">
+        <div class="panel-card-header-row filter-popover-head">
+          <div class="panel-card-title" style="margin-bottom:0;">筛选与视图</div>
+          <div class="drawer-header-actions">
+            <button id="openIllusModalBtn" type="button" class="icon-btn-sm illus-header-btn" title="分级自定义插图（点击设置图片）" aria-label="分级自定义插图">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>
+              </svg>
+            </button>
+            <button id="closeFilterBtn" type="button" class="icon-btn-sm" title="收起筛选 (Esc)">&times;</button>
+          </div>
+        </div>
+
+        <div class="panel-field">
+          <div class="panel-card-header-row">
+            <span class="panel-sublabel">分级筛选</span>
+            <span id="ratingSfwBadge" class="source-sfw-pill hidden">当前图源为全年龄站</span>
+          </div>
+          <div class="rating-chips-grid" id="ratingChips">
+            <button class="chip chip-rating-g" data-rating="g" title="General 全年龄">G 全年龄</button>
+            <button class="chip chip-rating-s" data-rating="s" title="Sensitive 敏感">S 敏感</button>
+            <button class="chip chip-rating-q" data-rating="q" title="Questionable 可疑">Q 可疑</button>
+            <button class="chip chip-rating-e" data-rating="e" title="Explicit R18">E R18</button>
+          </div>
+        </div>
+
+        <div class="panel-field">
+          <span class="panel-sublabel">媒体类型</span>
+          <div class="segmented segmented-full" id="mediaTypeGroup">
+            <button class="seg-btn active" data-media="all">全部</button>
+            <button class="seg-btn" data-media="static">静态图</button>
+            <button class="seg-btn" data-media="animated">动图/视频</button>
+          </div>
+        </div>
+
+        <div class="panel-field">
+          <span class="panel-sublabel">瀑布流密度</span>
+          <div class="segmented segmented-full" id="densityGroup" title="瀑布流列数密度">
+            <button class="seg-btn" data-density="compact">紧凑</button>
+            <button class="seg-btn active" data-density="normal">适中</button>
+            <button class="seg-btn" data-density="large">大图</button>
+          </div>
+        </div>
+
+        <div class="panel-row-2">
+          <button id="invertSelectBtn" class="btn btn-sm btn-secondary">反选本页</button>
+          <button id="clearSelectBtn" class="btn btn-sm btn-ghost">清空已选</button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Floating Transform Toolbar for Custom Rating Illustrations (always on top while editing; collapsible) -->
+    <div id="illusEditBar" class="illus-edit-bar hidden">
+      <div class="illus-edit-top">
+        <div id="illusEditTargetTabs" class="illus-target-tabs"></div>
+        <span class="illus-edit-hint">拖动移位 · 滚轮/拉角缩放 · 拖 ↻ 旋转 · 拖 ⊕ 选定位点</span>
+        <div class="illus-edit-actions">
+          <button id="illusResetBtn" type="button" class="btn btn-xs btn-secondary" title="重置当前插图的缩放、旋转、翻转与定位点">重置</button>
+          <button id="illusMinToggleBtn" type="button" class="btn btn-xs btn-secondary" title="最小化 / 展开编辑工具栏" aria-expanded="true">收起 ▴</button>
+          <button id="illusEditDoneBtn" type="button" class="btn btn-xs btn-primary">完成摆放</button>
+        </div>
+      </div>
+      <div class="illus-edit-controls">
+        <label class="illus-ctrl-group">
+          <span>缩放</span>
+          <input id="illusScaleSlider" type="range" min="25" max="250" step="1" value="100">
+          <strong id="illusScaleVal">100%</strong>
+        </label>
+        <label class="illus-ctrl-group">
+          <span>旋转</span>
+          <input id="illusRotSlider" type="range" min="-180" max="180" step="1" value="0">
+          <strong id="illusRotVal">0°</strong>
+          <button id="illusRotZeroBtn" type="button" class="illus-mini-btn" title="旋转归零">0°</button>
+        </label>
+        <div class="illus-ctrl-group illus-flip-group">
+          <span>翻转</span>
+          <button id="illusFlipHBtn" type="button" class="illus-toggle-btn" title="水平翻转（左右镜像 · 快捷键 H）" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v18"/>
+              <path d="M8 7l-5 5 5 5V7z"/>
+              <path d="M16 7l5 5-5 5V7z"/>
+            </svg>
+            <span>水平</span>
+          </button>
+          <button id="illusFlipVBtn" type="button" class="illus-toggle-btn" title="垂直翻转（上下镜像 · 快捷键 V）" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12h18"/>
+              <path d="M7 8l5-5 5 5H7z"/>
+              <path d="M7 16l5 5 5-5H7z"/>
+            </svg>
+            <span>垂直</span>
+          </button>
+        </div>
+        <div class="illus-ctrl-group illus-pivot-group">
+          <span>定位点</span>
+          <div id="illusPivotGrid" class="illus-pivot-grid" title="点击预设切换图片定位点，或直接拖动图片上的 ⊕ 准星">
+            <button type="button" class="pivot-dot" data-px="0" data-py="0" title="左上 (0%, 0%)"></button>
+            <button type="button" class="pivot-dot" data-px="50" data-py="0" title="上中 (50%, 0%)"></button>
+            <button type="button" class="pivot-dot" data-px="100" data-py="0" title="右上 (100%, 0%)"></button>
+            <button type="button" class="pivot-dot" data-px="0" data-py="50" title="左中 (0%, 50%)"></button>
+            <button type="button" class="pivot-dot" data-px="50" data-py="50" title="居中 (50%, 50%)"></button>
+            <button type="button" class="pivot-dot" data-px="100" data-py="50" title="右中 (100%, 50%)"></button>
+            <button type="button" class="pivot-dot" data-px="0" data-py="100" title="左下 (0%, 100%)"></button>
+            <button type="button" class="pivot-dot" data-px="50" data-py="100" title="下中 (50%, 100%)"></button>
+            <button type="button" class="pivot-dot" data-px="100" data-py="100" title="右下 (100%, 100%)"></button>
+          </div>
+          <strong id="illusPivotVal">50, 50%</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Unified 3-Tab Slide-Out Side Control Drawer (侧边弹窗) -->
+    <aside id="controlDrawer" class="control-drawer" aria-label="侧边控制弹窗">
+      <div class="drawer-header">
+        <div class="drawer-brand">
+          <div class="brand-icon-sm">
+            <svg viewBox="0 0 108 108" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="dgBrandBg" x1="16%" y1="0%" x2="84%" y2="100%">
+                  <stop offset="0%" stop-color="#1E2029"/>
+                  <stop offset="100%" stop-color="#101116"/>
+                </linearGradient>
+                <radialGradient id="dgBrandAura" cx="50%" cy="63%" r="40%">
+                  <stop offset="0%" stop-color="#E79821" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#E79821" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="dgBrandArrow" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#FAD070"/>
+                  <stop offset="58%" stop-color="#E79821"/>
+                  <stop offset="100%" stop-color="#DF6A18"/>
+                </linearGradient>
+              </defs>
+              <rect x="2" y="2" width="104" height="104" rx="24" fill="url(#dgBrandBg)"/>
+              <rect x="2" y="2" width="104" height="104" rx="24" fill="url(#dgBrandAura)"/>
+              <rect x="4" y="4" width="100" height="100" rx="22" fill="none" stroke="#FFFFFF" stroke-opacity="0.15" stroke-width="2"/>
+              <line x1="40.5" y1="25.5" x2="67.5" y2="25.5" stroke="#F4F4F6" stroke-opacity="0.42" stroke-width="4.2" stroke-linecap="round"/>
+              <path d="M 38.6 74.5 L 37.5 74.5 A 9 9 0 0 1 28.5 65.5 L 28.5 42.5 A 9 9 0 0 1 37.5 33.5 L 70.5 33.5 A 9 9 0 0 1 79.5 42.5 L 79.5 65.5 A 9 9 0 0 1 70.5 74.5 L 69.4 74.5" fill="none" stroke="#F4F4F6" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="40.4" cy="45.6" r="3.9" fill="#F6BC54"/>
+              <path d="M 54 45.8 L 54 81.2 M 45 71.8 L 54 81.2 L 63 71.8" fill="none" stroke="url(#dgBrandArrow)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="drawer-brand-info">
+            <span class="drawer-title">Danbooru Grabber <span class="version-tag">v0.0.2</span></span>
+            <button id="proxyStatusBtn" class="proxy-pill" title="切换到设置页配置代理">
+              <span class="status-dot" id="proxyDot"></span>
+              <span id="proxyStatusText">代理检测中...</span>
+            </button>
+          </div>
+        </div>
+        <div class="drawer-header-actions">
+          <button id="openSettingsIllusModalBtn" type="button" class="icon-btn-sm illus-header-btn" title="设置页自定义插图（可多张 · 随窗口自动缩放）" aria-label="设置页自定义插图">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>
+            </svg>
+          </button>
+          <button id="closeDrawerBtn" class="icon-btn-sm" title="收起设置弹窗 (Esc)">&times;</button>
+        </div>
+      </div>
+
+      <div class="drawer-body" id="drawerBody">
+        <!-- Settings Panel (Blocked Tags + Network + Account + Display + Download) -->
+        <div id="tabSettings" class="drawer-pane">
+          <section class="panel-card" id="settingsBlockedCard">
+            <div class="panel-card-header-row">
+              <div class="panel-card-title" style="margin-bottom:0;">屏蔽标签管理（<strong id="blockedListCount">0</strong>）</div>
+              <button id="clearAllBlockedBtn" class="btn btn-xs btn-ghost">清空全部</button>
+            </div>
+            <p class="form-hint">
+              命中以下任意标签的图片会自动隐藏，不消耗 API 标签配额。支持中英文联想、批量粘贴与通配符（如 <code>*boy</code>、<code>*_comic</code>）。
+            </p>
+            <div class="blocked-input-wrap">
+              <div class="search-box-wrap">
+                <input
+                  id="blockedTagInput"
+                  type="text"
+                  class="form-control"
+                  placeholder="输中文或英文（如 漫画 / *boy），回车添加"
+                  autocomplete="off"
+                  spellcheck="false"
+                >
+                <div id="blockedAcList" class="autocomplete-dropdown hidden"></div>
+              </div>
+              <button id="addBlockedTagBtn" class="btn btn-primary btn-sm" style="height:34px;">添加</button>
+            </div>
+
+            <div class="panel-field">
+              <span class="panel-sublabel">常见快捷屏蔽项</span>
+              <div class="blocked-quick-row">
+                <button type="button" class="quick-block-chip" data-tag="comic">+ comic 漫画</button>
+                <button type="button" class="quick-block-chip" data-tag="4koma">+ 4koma 四格</button>
+                <button type="button" class="quick-block-chip" data-tag="monochrome">+ monochrome 黑白</button>
+                <button type="button" class="quick-block-chip" data-tag="sketch">+ sketch 草稿</button>
+                <button type="button" class="quick-block-chip" data-tag="chibi">+ chibi Q版</button>
+                <button type="button" class="quick-block-chip" data-tag="3d">+ 3d</button>
+                <button type="button" class="quick-block-chip" data-tag="ai-generated">+ ai-generated AI图</button>
+                <button type="button" class="quick-block-chip" data-tag="translated">+ translated 汉化</button>
+              </div>
+            </div>
+
+            <div id="blockedTagsList" class="blocked-tags-list"></div>
+            <button id="saveBlockedBtn" class="btn btn-primary btn-block">应用屏蔽并刷新搜索</button>
+          </section>
+
+          <section class="panel-card">
+            <div class="panel-card-title">网络与代理</div>
+            <div class="form-row">
+              <label for="cfgProxyMode">代理模式</label>
+              <select id="cfgProxyMode" class="form-control">
+                <option value="auto">自动（跟随 Windows 系统代理 / 环境变量）</option>
+                <option value="manual">手动填写 HTTP / SOCKS5 代理</option>
+                <option value="direct">直连（不使用代理）</option>
+              </select>
+            </div>
+            <div class="form-row" id="manualProxyRow">
+              <label for="cfgProxyUrl">手动代理地址</label>
+              <input id="cfgProxyUrl" type="text" class="form-control" placeholder="http://127.0.0.1:7890 或 socks5://127.0.0.1:1080">
+              <small class="form-hint">Clash 默认 http://127.0.0.1:7890，v2rayN 默认 http://127.0.0.1:10809</small>
+            </div>
+            <div class="test-conn-row">
+              <button id="testConnBtn" class="btn btn-sm btn-secondary">测试 Danbooru 连通性</button>
+              <span id="testConnResult" class="test-conn-result"></span>
+            </div>
+          </section>
+
+          <section class="panel-card">
+            <div class="panel-card-title">站点与账号（选填）</div>
+            <div class="form-row">
+              <label for="cfgBaseUrl">站点地址</label>
+              <div class="inline-field">
+                <input id="cfgBaseUrl" type="text" class="form-control" placeholder="https://danbooru.donmai.us">
+                <button type="button" id="presetDanbooruBtn" class="btn btn-xs btn-secondary">主站</button>
+                <button type="button" id="presetSafebooruBtn" class="btn btn-xs btn-secondary">Safe</button>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="cfgUsername">用户名</label>
+                <input id="cfgUsername" type="text" class="form-control" placeholder="选填">
+              </div>
+              <div class="form-row">
+                <label for="cfgApiKey">API Key</label>
+                <input id="cfgApiKey" type="password" class="form-control" placeholder="选填">
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="cfgMaxApiTags">API 最大 Tag 数</label>
+                <input id="cfgMaxApiTags" type="number" min="1" max="20" class="form-control">
+              </div>
+              <div class="form-row">
+                <label for="cfgPerPage">每页数量 (10–100)</label>
+                <input id="cfgPerPage" type="number" min="10" max="100" class="form-control">
+              </div>
+            </div>
+            <small class="form-hint">未登录/普通账号 API 限 2 个 Tag，Gold 为 6；超出自动转本地过滤</small>
+          </section>
+
+          <section class="panel-card">
+            <div class="panel-card-title">显示与主题</div>
+            <div class="form-row">
+              <label>界面主题</label>
+              <div class="segmented segmented-full" id="cfgThemeGroup">
+                <button type="button" class="seg-btn active" data-theme-choice="dark">深色模式</button>
+                <button type="button" class="seg-btn" data-theme-choice="light">浅色模式</button>
+              </div>
+            </div>
+            <div class="form-row hidden" id="cfgBackdropRow">
+              <label for="cfgWindowBackdrop">Windows 11 窗口材质</label>
+              <select id="cfgWindowBackdrop" class="form-control">
+                <option value="mica">Mica 云母（Win11 推荐）</option>
+                <option value="mica_alt">Mica Alt 深层云母</option>
+                <option value="acrylic">Acrylic 实时毛玻璃亚克力</option>
+                <option value="none">纯色背景（关闭透明材质）</option>
+              </select>
+            </div>
+            <div class="form-row hidden" id="cfgBackdropOpacityRow">
+              <div class="panel-card-header-row">
+                <label for="cfgBackdropOpacity">毛玻璃背景不透明度</label>
+                <div class="opacity-readout-wrap">
+                  <strong id="cfgBackdropOpacityVal" class="opacity-val">36%</strong>
+                  <button type="button" id="cfgBackdropOpacityResetBtn" class="illus-mini-btn" title="恢复默认透明度">默认</button>
+                </div>
+              </div>
+              <input id="cfgBackdropOpacity" type="range" min="0" max="95" step="1" value="36" class="settings-range">
+              <small class="form-hint">数值越低背景越通透，越高越接近磨砂实底（实时生效）</small>
+            </div>
+            <label class="checkbox-inline">
+              <input id="cfgShowTagTranslation" type="checkbox" checked>
+              <span>显示标签中文译名（中英对照）</span>
+            </label>
+          </section>
+
+          <section class="panel-card">
+            <div class="panel-card-header-row">
+              <div class="panel-card-title" style="margin-bottom:0;">下载偏好</div>
+              <button type="button" id="cfgOpenDirBtn" class="btn btn-xs btn-ghost">打开默认目录</button>
+            </div>
+            <div class="form-row">
+              <label for="cfgSaveDir">默认保存目录</label>
+              <div class="inline-field">
+                <input id="cfgSaveDir" type="text" class="form-control">
+                <button type="button" id="cfgPickDirBtn" class="btn btn-sm btn-secondary">浏览</button>
+              </div>
+              <div class="path-preview" id="cfgResolvedDirPreview">默认输出：-</div>
+            </div>
+            <div class="form-row">
+              <label for="cfgNamingMode">文件命名规则</label>
+              <select id="cfgNamingMode" class="form-control">
+                <option value="id_artist">帖子 ID + 画师（如 123456_wlop.png）</option>
+                <option value="id">仅帖子 ID（如 123456.png）</option>
+                <option value="id_tags">ID + 画师与角色标签</option>
+              </select>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="cfgDownloadQuality">下载画质</label>
+                <select id="cfgDownloadQuality" class="form-control">
+                  <option value="original">原图 / 原视频</option>
+                  <option value="sample">高清预览图</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="cfgConcurrency">并发线程 (1–6)</label>
+                <input id="cfgConcurrency" type="number" min="1" max="6" class="form-control">
+              </div>
+            </div>
+            <label class="checkbox-inline">
+              <input id="cfgSkipExisting" type="checkbox">
+              <span>自动跳过已存在的同名文件（去重）</span>
+            </label>
+            <label class="checkbox-inline">
+              <input id="cfgSubfolderByTag" type="checkbox">
+              <span>默认按搜索词自动建立子文件夹</span>
+            </label>
+            <label class="checkbox-inline">
+              <input id="cfgSkipDownloadPrompt" type="checkbox">
+              <span>下载时不再弹出位置选择（直接保存到默认目录）</span>
+            </label>
+            <div class="config-path-note" id="configPathNote"></div>
+            <button id="saveSettingsBtn" class="btn btn-primary btn-block">保存全部设置</button>
+          </section>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Full-Height Main Gallery Canvas -->
+    <main class="workspace is-home" id="workspace">
+      <!-- Floating iOS Liquid Glass Top Dock: Back Pill (in Split Mode) + Filter + Search + Bookmarks -->
+      <div class="workspace-top-dock">
+        <div class="workspace-search-row">
+          <div class="workspace-top-left-slot">
+            <button id="lbBackBtn" type="button" class="inspector-back-btn" title="收起右侧预览，返回完整瀑布流 (Esc)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+              <span>返回</span>
+            </button>
+          </div>
+
+          <!-- Top-Center Floating Search Cluster (筛选向下弹窗触发按钮 + 图源与搜索胶囊) -->
+          <div class="top-search-cluster">
+            <button id="filterToggleBtn" type="button" class="filter-toggle-btn" title="展开筛选、视图与分级插图设置" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="6" x2="20" y2="6"/>
+                <line x1="7" y1="12" x2="17" y2="12"/>
+                <line x1="10" y1="18" x2="14" y2="18"/>
+              </svg>
+              <span>筛选</span>
+            </button>
+
+            <div id="floatingSearchHub" class="floating-search-hub">
+            <div class="search-capsule" id="searchCapsule">
+              <!-- Multi-Source Adapter Switcher (placed right in front of the search input) -->
+              <div id="sourcePickerWrap" class="source-picker-wrap">
+                <button id="sourcePickerBtn" type="button" class="source-picker-btn" title="切换图源站点" aria-haspopup="listbox" aria-expanded="false">
+                  <span id="sourcePickerDot" class="source-dot"></span>
+                  <span id="sourcePickerLabel" class="source-picker-label">Danbooru</span>
+                  <svg class="source-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                  </svg>
+                </button>
+                <div id="sourcePickerMenu" class="source-picker-menu hidden" role="listbox" aria-label="选择图源站点"></div>
+              </div>
+              <span class="search-capsule-sep" aria-hidden="true"></span>
+
+              <div class="search-capsule-input-wrap">
+                <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="M20 20l-3.5-3.5"/>
+                </svg>
+                <input
+                  id="tagInput"
+                  type="text"
+                  class="search-capsule-input"
+                  placeholder="多 Tag 搜索（空格/逗号分隔，如 初音 长发 -漫画 / 蓝瞳|红瞳，快捷键 /）"
+                  autocomplete="off"
+                  spellcheck="false"
+                >
+                <button id="clearSearchBtn" class="icon-clear-btn hidden" title="清空搜索词">&times;</button>
+                <div id="autocompleteList" class="autocomplete-dropdown hidden"></div>
+              </div>
+
+              <button id="starSearchBtn" class="capsule-icon-btn" title="收藏 / 取消收藏当前搜索到右侧快捷书签">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+              </button>
+
+              <select id="sortSelect" class="capsule-sort-select" title="排序方式">
+                <option value="newest">最新</option>
+                <option value="score">高分</option>
+                <option value="favcount">收藏</option>
+                <option value="random">随机</option>
+              </select>
+
+              <button id="searchBtn" class="capsule-search-btn">
+                <span class="btn-label">搜索</span>
+              </button>
+            </div>
+            </div>
+          </div>
+
+          <!-- Top-Right Quick Bookmarks Expand Button -->
+          <button id="rightDrawerToggleBtn" class="right-drawer-toggle" title="展开右侧快捷书签栏">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span class="right-toggle-label">书签</span>
+            <span id="quickSearchCountBadge" class="qs-count-badge hidden">0</span>
+          </button>
+        </div>
+
+        <!-- Compact Multi-Tag Chips Strip (shown automatically when 2+ tags are entered) -->
+        <div id="activeQueryTagsBar" class="active-query-tags-bar hidden" aria-label="当前多标签组合"></div>
+      </div>
+
+      <!-- Shared Workspace Split Surface (Left: Live Masonry / Welcome; Right: Shared Proposal 3 Collapsing-Hero Preview) -->
+      <div class="workspace-split-body" id="workspaceSplitBody">
+        <div class="workspace-main-pane" id="workspaceMainPane">
+          <!-- Static Masked Viewport Wrapper (keeps inner #workspaceScroll on Chromium fast compositor scroll path) -->
+          <div class="workspace-scroll-viewport" id="workspaceScrollViewport">
+            <!-- Inner Scroll Container (no-scroll on Welcome homepage; GPU-composited scroll on Gallery) -->
+            <div class="workspace-scroll" id="workspaceScroll">
+        <!-- Welcome View (Clean Kinetic Stage + Interactive Water Ripple) -->
+        <div id="welcomeState" class="empty-state welcome-stage-wrap">
+        <canvas id="heroRippleCanvas" class="hero-ripple-canvas" aria-hidden="true"></canvas>
+
+        <div class="kinetic-hero">
+          <!-- Layered Kinetic Typography + Floating Artwork Line Stage -->
+          <div class="kinetic-stage" id="kineticStage">
+            <!-- Back Wireframe Accent -->
+            <svg class="stage-art stage-art-back" viewBox="0 0 880 340" fill="none" aria-hidden="true">
+              <circle cx="210" cy="170" r="118" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 7" opacity="0.28"/>
+              <rect x="572" y="54" width="168" height="224" rx="18" stroke="currentColor" stroke-width="1.4" opacity="0.22" transform="rotate(8 656 166)"/>
+              <rect x="118" y="72" width="142" height="190" rx="16" stroke="currentColor" stroke-width="1.2" opacity="0.18" transform="rotate(-11 189 167)"/>
+            </svg>
+
+            <!-- Oversized Kinetic Wordmark (Alternating Phrase 1 & Phrase 2) -->
+            <div class="kinetic-wordmark" aria-label="DANBOORU GRABBER">
+              <div class="kinetic-phrase kinetic-phrase-a">
+                <div class="kinetic-line">
+                  <span style="--i:0">D</span><span style="--i:1">A</span><span style="--i:2">N</span><span style="--i:3">B</span><span style="--i:4">O</span><span style="--i:5">O</span><span style="--i:6">R</span><span style="--i:7">U</span>
+                </div>
+                <div class="kinetic-line">
+                  <span style="--i:8">G</span><span style="--i:9">R</span><span style="--i:10">A</span><span style="--i:11">B</span><span style="--i:12">B</span><span style="--i:13">E</span><span style="--i:14">R</span>
+                </div>
+              </div>
+              <div class="kinetic-phrase kinetic-phrase-b" aria-hidden="true">
+                <div class="kinetic-line">
+                  <span style="--i:0">V</span><span style="--i:1">I</span><span style="--i:2">S</span><span style="--i:3">U</span><span style="--i:4">A</span><span style="--i:5">L</span>
+                </div>
+                <div class="kinetic-line">
+                  <span style="--i:6">A</span><span style="--i:7">R</span><span style="--i:8">C</span><span style="--i:9">H</span><span style="--i:10">I</span><span style="--i:11">V</span><span style="--i:12">E</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Front Interwoven Thread & Floating Frame Cards (Depth Layer) -->
+            <svg class="stage-art stage-art-front" viewBox="0 0 880 340" fill="none" aria-hidden="true">
+              <path d="M 155 150 C 260 285, 420 310, 520 198 C 602 106, 708 118, 764 166"
+                    stroke="#E25822" stroke-width="2.4" stroke-linecap="round" opacity="0.92"/>
+              <circle cx="155" cy="150" r="5" fill="#E25822"/>
+              <circle cx="764" cy="166" r="4.5" fill="#E79821"/>
+              <g transform="translate(620, 42) rotate(7)">
+                <g class="float-badge-card">
+                  <rect width="122" height="72" rx="14" class="svg-glass-card"/>
+                  <circle cx="24" cy="26" r="6" fill="#E79821"/>
+                  <rect x="40" y="21" width="60" height="5" rx="2.5" fill="currentColor" opacity="0.45"/>
+                  <rect x="40" y="32" width="42" height="4" rx="2" fill="currentColor" opacity="0.22"/>
+                  <rect x="18" y="48" width="84" height="8" rx="4" fill="#E79821" opacity="0.25"/>
+                </g>
+              </g>
+              <g transform="translate(96, 206) rotate(-6)">
+                <g class="float-badge-card-2">
+                  <rect width="114" height="62" rx="13" class="svg-glass-card"/>
+                  <rect x="14" y="15" width="32" height="32" rx="8" fill="#E79821" opacity="0.2"/>
+                  <circle cx="30" cy="31" r="6" stroke="#E79821" stroke-width="2"/>
+                  <rect x="54" y="21" width="44" height="5" rx="2.5" fill="currentColor" opacity="0.5"/>
+                  <rect x="54" y="33" width="30" height="4" rx="2" fill="currentColor" opacity="0.22"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <div class="home-tags-stack">
+            <!-- Top 5 Saved Quick Search Tags -->
+            <div id="homeSavedTagsRow" class="starter-tags hidden">
+              <span class="starter-label starter-label-saved">SAVED</span>
+              <div id="homeSavedTagsList" class="home-saved-list"></div>
+            </div>
+
+            <!-- Explore Starter Tags -->
+            <div class="starter-tags">
+              <span class="starter-label">EXPLORE</span>
+              <button class="starter-tag" data-tag="hatsune_miku">hatsune_miku <small>初音未来</small></button>
+              <button class="starter-tag" data-tag="scenery">scenery <small>风景</small></button>
+              <button class="starter-tag" data-tag="blue_archive">blue_archive <small>蔚蓝档案</small></button>
+              <button class="starter-tag" data-tag="genshin_impact">genshin_impact <small>原神</small></button>
+              <button class="starter-tag" data-tag="wlop">wlop</button>
+              <button class="starter-tag" data-tag="animated">animated <small>动图</small></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <div id="errorState" class="empty-state hidden">
+        <div class="empty-card error-card">
+          <div class="error-icon">!</div>
+          <h3>加载失败</h3>
+          <p id="errorMessage" class="empty-desc"></p>
+          <div class="welcome-actions">
+            <button id="retrySearchBtn" class="btn btn-primary">重试搜索</button>
+            <button id="errorSettingsBtn" class="btn btn-secondary">打开代理与账号设置</button>
+          </div>
+        </div>
+      </div>
+
+        <!-- Borderless Pure-Image Masonry Gallery (方案2) -->
+        <div id="galleryGrid" class="masonry-gallery density-normal hidden"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Shared Split Preview Pane (方案3: 与主界面共享同一画布，向上滚动挤压收起图片直达全屏标签区) -->
+        <section id="lightboxModal" class="inspector-pane" aria-label="大图预览与标签详情">
+          <div id="inspectorScroll" class="inspector-scroll">
+            <div class="inspector-hero-wrap" id="inspectorHeroWrap">
+              <div class="inspector-stage" id="lbStage">
+                <div class="inspector-media-area" id="lbMediaArea">
+                  <button id="lbPrevBtn" type="button" class="lb-nav lb-prev" title="上一张 (←)">&#8249;</button>
+                  <button id="lbNextBtn" type="button" class="lb-nav lb-next" title="下一张 (→)">&#8250;</button>
+
+                  <div id="lbSpinner" class="lb-spinner hidden">加载预览中...</div>
+                  <img id="lbImage" class="lb-media hidden" alt="预览图">
+                  <video id="lbVideo" class="lb-media hidden" controls autoplay loop playsinline></video>
+                </div>
+
+                <div class="lb-stage-bar">
+                  <span id="lbQualityBadge" class="lb-quality-tag">高清预览</span>
+                  <span id="lbZoomBadge" class="lb-quality-tag">100%</span>
+                  <button id="lbResetZoomBtn" type="button" class="lb-stage-action hidden">还原视图</button>
+                  <button id="lbLoadOrigBtn" type="button" class="lb-stage-action hidden">查看原图</button>
+                  <span class="lb-hotkey-hint">向上滚缩放 · 向下滚看标签 · ←/→ 切图 · Space 勾选</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sticky Swiss Editorial Hairline Metadata & Action Bar -->
+            <div class="inspector-meta-bar" id="inspectorMetaBar">
+              <div class="inspector-meta-left">
+                <button id="lbPostLink" type="button" class="lb-post-id" title="在浏览器打开原站原帖">#0</button>
+                <span id="lbRatingBadge" class="rating-badge">G</span>
+                <span id="lbFormatBadge" class="format-badge">PNG</span>
+                <span id="lbMetaInline" class="inspector-meta-inline"></span>
+              </div>
+              <div class="inspector-meta-actions">
+                <button id="lbSelectBtn" type="button" class="inspector-pill-btn inspector-select-btn">勾选 (Space)</button>
+                <button id="lbSingleDownloadBtn" type="button" class="inspector-pill-btn inspector-dl-btn">立即下载</button>
+              </div>
+            </div>
+
+            <!-- Full Unconstrained Scrollable Categorized Tag Groups -->
+            <div id="lbTagsShelf" class="inspector-tags-shelf">
+              <div class="lb-tags-title">标签 <small>(左键复制 · 右键直接搜索 / 添加进搜索栏 · 点 ⊘ 屏蔽 · 往下滚可挤压收起上方图片)</small></div>
+              <div id="lbTagsContainer" class="lb-tags-container"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Unified Floating Bottom Bar (Pagination Toolbar level with Floating Select-All & Download Hub) -->
+      <div id="workspaceBottomBar" class="workspace-bottom-bar">
+        <div class="bottom-pager-slot">
+          <div id="statusToolbarLeft" class="status-notice-bar hidden">
+            <div class="status-banner-left" id="statusBannerText"></div>
+            <div class="status-banner-right" id="statusBannerActions"></div>
+          </div>
+
+          <div id="statusBanner" class="status-banner hidden">
+            <div id="paginationBar" class="status-toolbar-pager hidden">
+              <label class="pager-perpage" title="每页显示张数">
+                <span>每页</span>
+                <select id="perPageSelect" class="pager-select">
+                  <option value="20">20 张</option>
+                  <option value="40" selected>40 张</option>
+                  <option value="60">60 张</option>
+                  <option value="100">100 张</option>
+                </select>
+              </label>
+
+              <div class="pager-center">
+                <button id="prevPageBtn" class="btn btn-xs btn-secondary" title="上一页">‹ 上页</button>
+                <div id="pageNumbers" class="page-numbers"></div>
+                <button id="nextPageBtn" class="btn btn-xs btn-secondary" title="下一页">下页 ›</button>
+                <span id="pagerEndBadge" class="pager-end-badge hidden" title="当前筛选条件已到最后一页">已到末页</span>
+              </div>
+
+              <div class="pager-right">
+                <span class="pager-jump-label">跳至</span>
+                <input id="jumpPageInput" type="number" min="1" max="1000" class="pager-jump-input" placeholder="1">
+                <button id="jumpPageBtn" class="btn btn-xs btn-secondary">跳转</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom-Right Floating Download Hub (右下角悬浮下载按钮与向上队列抽屉) -->
+        <div id="floatingDownloadHub" class="fab-hub">
+      <!-- Expandable Upward Tray (Selected Cart + Download Queue) -->
+      <div id="fabTray" class="fab-tray hidden">
+        <div class="fab-tray-head">
+          <div class="fab-tray-tabs">
+            <button class="fab-tray-tab active" data-tray="cart">已选清单 (<span id="cartDrawerCount">0</span>)</button>
+            <button class="fab-tray-tab" data-tray="queue">下载队列 <span id="queueTabBadge" class="tab-badge hidden">0</span></button>
+          </div>
+          <button id="closeFabTrayBtn" class="icon-close-xs" title="收起">&times;</button>
+        </div>
+
+        <!-- Cart Pane -->
+        <div id="trayCartPane" class="fab-tray-pane">
+          <div class="fab-tray-path">
+            <span id="fabResolvedDir" class="fab-path-text" title="">输出目录：-</span>
+            <button id="fabPickDirBtn" class="btn btn-xs btn-secondary">改目录</button>
+          </div>
+          <div id="cartDrawerList" class="cart-list"></div>
+          <div class="fab-tray-foot">
+            <button id="cartClearBtn" class="btn btn-xs btn-ghost">清空已选</button>
+            <button id="fabOpenDirFromTrayBtn" class="btn btn-xs btn-secondary">打开输出目录</button>
+          </div>
+        </div>
+
+        <!-- Queue Pane -->
+        <div id="trayQueuePane" class="fab-tray-pane hidden">
+          <div class="fab-queue-meta">
+            <div class="side-progress-head">
+              <span class="progress-badge" id="progressStateBadge">空闲</span>
+              <span id="progressSpeedText" class="progress-speed"></span>
+            </div>
+            <div class="side-progress-summary" id="progressSummaryText">暂无下载任务</div>
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="side-progress-actions">
+              <button id="retryFailedBtn" class="btn btn-xs btn-secondary hidden">重试失败项</button>
+              <button id="cancelDownloadBtn" class="btn btn-xs btn-danger hidden">取消下载</button>
+              <button id="openDownloadDirBtn" class="btn btn-xs btn-secondary">打开目录</button>
+            </div>
+          </div>
+          <div id="tasksDrawerList" class="tasks-list"></div>
+        </div>
+      </div>
+
+      <!-- Floating Bottom-Right Action Row (Scroll-to-Top Circle + Select-All Pill + Download Capsule) -->
+      <div class="fab-row">
+        <button id="scrollTopBtn" class="scroll-top-btn" title="回到顶部">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"/>
+          </svg>
+        </button>
+
+        <button id="fabSelectAllBtn" class="fab-select-all-btn" title="全选 / 取消全选当前页图片">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4"/>
+            <polyline points="8.5 12.5 11 15 16 9.5"/>
+          </svg>
+          <span id="fabSelectAllLabel">全选</span>
+        </button>
+
+        <div class="fab-capsule" id="fabCapsule">
+          <div id="fabMiniBar" class="fab-mini-progress" style="width: 0%"></div>
+
+          <button id="toggleCartBtn" class="fab-cart-btn" title="展开已选清单与下载队列">
+            <span class="fab-count" id="selectedCountBadge">0</span>
+            <span class="fab-size" id="selectedSizeText">0 B</span>
+            <span class="fab-caret">▴</span>
+          </button>
+
+          <button id="fabOpenFolderBtn" class="fab-icon-btn" title="在资源管理器打开保存目录">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+          </button>
+
+          <button id="downloadBtn" class="fab-download-btn" disabled title="开始批量下载已勾选图片">
+            <svg id="fabDlIcon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span id="downloadBtnLabel">开始下载</span>
+          </button>
+        </div>
+      </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Quick Bookmarks Slide-Out Drawer (右侧快捷书签侧边栏) -->
+    <div id="rightDrawerBackdrop" class="right-drawer-backdrop"></div>
+    <aside id="rightQuickDrawer" class="right-drawer" aria-label="右侧快捷书签栏">
+      <div class="right-drawer-header">
+        <div class="right-drawer-title-wrap">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span class="right-drawer-title">快捷书签</span>
+          <span class="right-drawer-dot" id="qsPanelCount">0</span>
+        </div>
+        <div class="right-drawer-actions">
+          <button id="toggleRightAddBtn" class="icon-btn-sm" title="添加快捷搜索">+</button>
+          <button id="closeRightDrawerBtn" class="icon-btn-sm" title="收起书签栏 (Esc)">&raquo;</button>
+        </div>
+      </div>
+
+      <div id="rightAddBox" class="right-add-box hidden">
+        <input id="qsNameInput" type="text" class="qs-input" placeholder="备注名（选填，如 初音精选）" autocomplete="off">
+        <div class="right-add-query-row">
+          <input id="qsQueryInput" type="text" class="qs-input" placeholder="搜索 Tag（如 hatsune_miku solo）" autocomplete="off" spellcheck="false">
+          <button id="qsAddBtn" class="btn btn-sm btn-primary">保存</button>
+        </div>
+      </div>
+
+      <div id="qsList" class="bookmark-list"></div>
+    </aside>
+  </div>
+
+  <!-- Filter Page Custom Illustrations Modal (筛选页独立插图设置弹窗 · 固定尺寸) -->
+  <div id="filterIllusModal" class="dialog-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="filterIllusModalTitle">
+    <div class="dialog-shell illus-dialog-shell">
+      <div class="dialog-header">
+        <div>
+          <h3 id="filterIllusModalTitle" class="dialog-title">筛选页自定义插图</h3>
+          <p class="dialog-subtitle">筛选弹窗为固定尺寸，插图保持原比例不随窗口缩放；上传后可直接进入位置编辑（缩放 / 旋转 / 翻转 / 定位点）</p>
+        </div>
+        <button id="closeFilterIllusModalBtn" type="button" class="icon-btn-sm" title="关闭 (Esc)">&times;</button>
+      </div>
+      <div class="dialog-body illus-dialog-body">
+        <div class="illus-section">
+          <div class="illus-section-head">
+            <div class="illus-section-title-wrap">
+              <span class="illus-section-title">常驻插图</span>
+              <span class="illus-section-badge">不随分级 · 可多张 · 固定尺寸</span>
+            </div>
+            <button id="addFilterIllusBtn" type="button" class="btn btn-xs btn-primary">+ 添加插图</button>
+          </div>
+          <div class="illus-slots illus-modal-slots" id="filterAlwaysSlots"></div>
+        </div>
+
+        <div class="illus-section">
+          <div class="illus-section-head">
+            <div class="illus-section-title-wrap">
+              <span class="illus-section-title">分级联动插图</span>
+              <span class="illus-section-badge">跟随 G / S / Q / E 开关 · 固定尺寸</span>
+            </div>
+          </div>
+          <div class="illus-slots illus-modal-slots" id="illusSlots">
+            <div class="illus-slot" data-rating="g">
+              <span class="illus-slot-badge r-g">G</span>
+              <span class="illus-slot-thumb" data-thumb="g">未设置</span>
+              <button type="button" class="btn btn-xs btn-ghost illus-edit-one-btn hidden" data-rating="g">编辑</button>
+              <button type="button" class="btn btn-xs btn-secondary illus-upload-btn" data-rating="g">上传</button>
+              <button type="button" class="btn btn-xs btn-ghost illus-del-btn hidden" data-rating="g" title="删除">&times;</button>
+            </div>
+            <div class="illus-slot" data-rating="s">
+              <span class="illus-slot-badge r-s">S</span>
+              <span class="illus-slot-thumb" data-thumb="s">未设置</span>
+              <button type="button" class="btn btn-xs btn-ghost illus-edit-one-btn hidden" data-rating="s">编辑</button>
+              <button type="button" class="btn btn-xs btn-secondary illus-upload-btn" data-rating="s">上传</button>
+              <button type="button" class="btn btn-xs btn-ghost illus-del-btn hidden" data-rating="s" title="删除">&times;</button>
+            </div>
+            <div class="illus-slot" data-rating="q">
+              <span class="illus-slot-badge r-q">Q</span>
+              <span class="illus-slot-thumb" data-thumb="q">未设置</span>
+              <button type="button" class="btn btn-xs btn-ghost illus-edit-one-btn hidden" data-rating="q">编辑</button>
+              <button type="button" class="btn btn-xs btn-secondary illus-upload-btn" data-rating="q">上传</button>
+              <button type="button" class="btn btn-xs btn-ghost illus-del-btn hidden" data-rating="q" title="删除">&times;</button>
+            </div>
+            <div class="illus-slot" data-rating="e">
+              <span class="illus-slot-badge r-e">E</span>
+              <span class="illus-slot-thumb" data-thumb="e">未设置</span>
+              <button type="button" class="btn btn-xs btn-ghost illus-edit-one-btn hidden" data-rating="e">编辑</button>
+              <button type="button" class="btn btn-xs btn-secondary illus-upload-btn" data-rating="e">上传</button>
+              <button type="button" class="btn btn-xs btn-ghost illus-del-btn hidden" data-rating="e" title="删除">&times;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button id="filterIllusEditAllBtn" type="button" class="btn btn-sm btn-secondary">进入位置编辑</button>
+        <button id="filterIllusCloseFootBtn" type="button" class="btn btn-sm btn-primary">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Page Custom Illustrations Modal (设置页独立插图设置弹窗 · 随窗口自适应缩放) -->
+  <div id="settingsIllusModal" class="dialog-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsIllusModalTitle">
+    <div class="dialog-shell illus-dialog-shell">
+      <div class="dialog-header">
+        <div>
+          <h3 id="settingsIllusModalTitle" class="dialog-title">设置页自定义插图</h3>
+          <p class="dialog-subtitle">独立于筛选页，支持添加多张常驻插图并随窗口大小等比缩放；支持拖动、缩放、旋转、翻转与定位点编辑</p>
+        </div>
+        <button id="closeSettingsIllusModalBtn" type="button" class="icon-btn-sm" title="关闭 (Esc)">&times;</button>
+      </div>
+      <div class="dialog-body illus-dialog-body">
+        <div class="illus-section">
+          <div class="illus-section-head">
+            <div class="illus-section-title-wrap">
+              <span class="illus-section-title">设置页常驻插图</span>
+              <span class="illus-section-badge accent">可多张 · 随窗口自适应缩放</span>
+            </div>
+            <button id="addSettingsIllusBtn" type="button" class="btn btn-xs btn-primary">+ 添加插图</button>
+          </div>
+          <div class="illus-slots illus-modal-slots" id="settingsAlwaysSlots"></div>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button id="settingsIllusEditAllBtn" type="button" class="btn btn-sm btn-secondary">进入位置编辑</button>
+        <button id="settingsIllusCloseFootBtn" type="button" class="btn btn-sm btn-primary">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <input id="illusFileInput" type="file" accept="image/png,image/webp,image/gif,image/avif,image/jpeg" class="hidden">
+
+  <!-- Download Save Location Prompt Modal (每次下载弹出保存位置选择) -->
+  <div id="downloadDirModal" class="dialog-backdrop dl-prompt-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dlPromptTitle">
+    <div class="dialog-shell dl-prompt-shell">
+      <div class="dialog-header">
+        <div>
+          <h3 id="dlPromptTitle" class="dialog-title">选择下载保存位置</h3>
+          <p id="dlPromptSummary" class="dialog-subtitle">准备下载 0 张图片</p>
+        </div>
+        <button id="dlPromptCloseBtn" type="button" class="icon-btn-sm" title="取消 (Esc)">&times;</button>
+      </div>
+      <div class="dialog-body">
+        <div class="form-row">
+          <div class="panel-card-header-row">
+            <label for="dlPromptDirInput">保存文件夹</label>
+            <button id="dlPromptResetDirBtn" type="button" class="btn btn-xs btn-ghost">恢复默认目录</button>
+          </div>
+          <div class="inline-field">
+            <input id="dlPromptDirInput" type="text" class="form-control" placeholder="请选择保存目录..." spellcheck="false">
+            <button id="dlPromptPickBtn" type="button" class="btn btn-sm btn-secondary">浏览...</button>
+          </div>
+        </div>
+        <label class="checkbox-inline">
+          <input id="dlPromptSubfolder" type="checkbox" checked>
+          <span>按当前搜索词自动建立子文件夹</span>
+        </label>
+        <div class="path-preview dl-prompt-preview" id="dlPromptResolvedPreview">实际输出：-</div>
+        <label class="checkbox-inline dl-skip-box">
+          <input id="dlPromptSkipNext" type="checkbox">
+          <span>不再弹出此窗口（勾选后保存到设置中的默认目录，后续可在「设置」重新开启）</span>
+        </label>
+      </div>
+      <div class="dialog-footer">
+        <button id="dlPromptCancelBtn" type="button" class="btn btn-sm btn-secondary">取消</button>
+        <button id="dlPromptConfirmBtn" type="button" class="btn btn-sm btn-primary">开始下载</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Tag Right-Click Context Menu (直接搜索 / 添加进搜索栏 / 复制 / 屏蔽) -->
+  <div id="tagContextMenu" class="tag-ctx-menu hidden" role="menu" aria-label="标签操作菜单">
+    <div id="tagCtxHeader" class="tag-ctx-header"></div>
+    <button id="tagCtxSearchBtn" type="button" class="tag-ctx-item" role="menuitem">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="M20 20l-3.5-3.5"/>
+      </svg>
+      <span>直接搜索此标签</span>
+    </button>
+    <button id="tagCtxAppendBtn" type="button" class="tag-ctx-item" role="menuitem">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      <span>添加进搜索栏</span>
+    </button>
+    <button id="tagCtxCopyBtn" type="button" class="tag-ctx-item" role="menuitem">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2"/>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </svg>
+      <span>复制标签</span>
+    </button>
+    <div class="tag-ctx-divider" role="separator"></div>
+    <button id="tagCtxBlockBtn" type="button" class="tag-ctx-item danger" role="menuitem">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/>
+      </svg>
+      <span>屏蔽此标签</span>
+    </button>
+  </div>
+
+  <!-- Custom Desktop Cursor (instant precision dot + smooth trailing ring; hides OS cursor inside app) -->
+  <div id="cursorRing" class="cursor-ring" aria-hidden="true"></div>
+  <div id="cursorDot" class="cursor-dot" aria-hidden="true"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
