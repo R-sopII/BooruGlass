@@ -56,42 +56,6 @@
 
 ---
 
-## 编译指南
-
-### Windows 桌面端（Go 1.22+）
-
-```powershell
-# 运行全部单元测试
-go test ./...
-
-# 编译轻量化单文件 exe（无黑框，CGO_ENABLED=0）
-New-Item -ItemType Directory -Force -Path build | Out-Null
-$env:CGO_ENABLED = "0"
-go build -ldflags="-H windowsgui -s -w" -o build\DanbooruGrabber.exe .
-```
-
-运行后程序会自动在 `exe` 同级生成：
-- `build/config/`：配置文件与自定义插图
-- `build/cache/webview2/`：WebView2 运行缓存
-- 默认下载路径指向系统「图片」文件夹，可在设置中随时更改。
-
-可选命令行参数：
-- `-web`：在系统默认浏览器中打开，而非独立 WebView2 窗口
-- `-debug`：开启 WebView2 DevTools（支持 F12）
-
-### Android 端（JDK 17 + Android SDK 35）
-
-```powershell
-# 使用仓库自带便携构建脚本（自动递增小版本号 0.0.2.x，方便覆盖安装）
-powershell -ExecutionPolicy Bypass -File .\android\build_apk.ps1
-
-# 或在 android/ 目录使用标准 Gradle 构建
-cd android
-gradle testDebugUnitTest assembleRelease
-```
-
----
-
 ## 致谢
 
 - 离线中英标签词典参考整理自 `wangjue520/danbooru-zh-dict`
